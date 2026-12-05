@@ -6,6 +6,8 @@
   var TYPE_LABEL = { city: "City break", beach: "Beach", trek: "Trek", road: "Road trip", work: "Work" };
   var CLIM_LABEL = { hot: "Hot", mild: "Mild", cold: "Cold", wet: "Wet" };
   var $ = function (id) { return document.getElementById(id); };
+  // Small footer with the legal pages (home screen and trip menu). Plain links, same tab.
+  function legalLinks() { return '<nav class="legal" aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a></nav>'; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
 //ITEMS//

@@ -30,7 +30,7 @@ jobs:
       - name: Build
         run: node build.js
       - name: Check the build
-        run: test -s dist/index.html && grep -q "Packlobby" dist/index.html && test -s dist/sw.js && test -s dist/manifest.webmanifest && test -s dist/icons/icon-512.png
+        run: test -s dist/index.html && grep -q "Packlobby" dist/index.html && test -s dist/sw.js && test -s dist/manifest.webmanifest && test -s dist/icons/icon-512.png && test -s dist/privacy.html && test -s dist/terms.html && test -s dist/delete-account.html && ! grep -q "__CONTACT_EMAIL__" dist/*.html
       - name: Prepare site
         run: mkdir site && cp -r dist/. site/ && rm -f site/test.html
       - uses: actions/configure-pages@v5

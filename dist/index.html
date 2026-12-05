@@ -267,6 +267,8 @@ select.in{appearance:none;-webkit-appearance:none;background-image:url("data:ima
 .acct{gap:12px}.acct .ai{width:40px;height:40px;flex:none;border-radius:14px;background:var(--field);display:flex;align-items:center;justify-content:center}
 .btn.armed{background:var(--acc);color:#fff;border-color:var(--acc)}
 .txtbtn.c{align-self:center;text-align:center}
+.legal{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px;margin:4px 0 0;max-width:100%}
+.legal a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .dlist{margin:0;padding:0 8px 4px 28px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column;gap:4px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:6px 6px 8px}.chk input{width:20px;height:20px;flex:none;accent-color:var(--acc);margin:1px 0 0}
 .mailline{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
@@ -527,6 +529,8 @@ This typically indicates that your device does not have a healthy Internet conne
   var TYPE_LABEL = { city: "City break", beach: "Beach", trek: "Trek", road: "Road trip", work: "Work" };
   var CLIM_LABEL = { hot: "Hot", mild: "Mild", cold: "Cold", wet: "Wet" };
   var $ = function (id) { return document.getElementById(id); };
+  // Small footer with the legal pages (home screen and trip menu). Plain links, same tab.
+  function legalLinks() { return '<nav class="legal" aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="delete-account.html">Delete account</a></nav>'; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   function clothes(s) {
@@ -1347,7 +1351,7 @@ This typically indicates that your device does not have a healthy Internet conne
     }
     if (!delArmed) h += '<button type="button" class="btn out" data-a="menuClose" style="height:52px;margin-top:10px" id="menuClose">Close</button>';
     else h += '<button type="button" class="btn out" data-a="menuClose" style="height:52px;margin-top:10px">Close</button>';
-    box.innerHTML = h + "</div>";
+    box.innerHTML = h + legalLinks() + "</div>";
   }
 
   // ---------- copy list + invite ----------
@@ -1402,6 +1406,7 @@ This typically indicates that your device does not have a healthy Internet conne
     }
     if (name) h += installCard();
     if (auth && name) h += accountCard();
+    h += legalLinks();
     body.innerHTML = h;
     renderNameSheet();
   }

@@ -23,7 +23,11 @@ const out = useShim ? "dist/test.html" : "dist/index.html";
 fs.mkdirSync(path.join(__dirname, "dist"), { recursive: true });
 fs.writeFileSync(path.join(__dirname, out), html);
 // installable-app files, next to the page: manifest, service worker (cache name changes with every build), icons
-const build = require("crypto").createHash("sha1").update(html).digest("hex").slice(0, 10);
+// legal pages (privacy, terms, delete account) are published next to index.html; they count towards the build id too
+const LEGAL = ["privacy.html", "terms.html", "delete-account.html"];
+const legalSrc = LEGAL.map((f) => fs.readFileSync(path.join(__dirname, "legal", f), "utf8"));
+legalSrc.forEach((s, i) => { if (s.includes("__CONTACT_EMAIL__")) throw new Error("legal/" + LEGAL[i] + " still has the __CONTACT_EMAIL__ placeholder"); fs.writeFileSync(path.join(__dirname, "dist", LEGAL[i]), s); });
+const build = require("crypto").createHash("sha1").update(html).update(legalSrc.join("")).update(fs.readFileSync(path.join(__dirname, "pwa/sw.js"))).digest("hex").slice(0, 10);
 fs.writeFileSync(path.join(__dirname, "dist/sw.js"), fs.readFileSync(path.join(__dirname, "pwa/sw.js"), "utf8").replace("__BUILD__", build));
 fs.copyFileSync(path.join(__dirname, "pwa/manifest.webmanifest"), path.join(__dirname, "dist/manifest.webmanifest"));
 fs.mkdirSync(path.join(__dirname, "dist/icons"), { recursive: true });

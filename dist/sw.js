@@ -1,8 +1,11 @@
 // Packlobby service worker. Keeps the app shell on the phone so it opens fast and survives a weak connection.
 // It never touches Firebase traffic: trips, logins and saves always go straight to the network.
-var BUILD = "6a04c038fd";
+var BUILD = "2451275c5c";
 var CORE = "pl-core-" + BUILD, FONTS = "pl-fonts-1";
-var SHELL = ["./", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+var LEGAL = ["privacy.html", "terms.html", "delete-account.html"];
+var SHELL = ["./", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"].concat(LEGAL);
+// Only the app itself falls back to the saved app page; a legal page falls back to its own saved copy.
+function isApp(url) { var p = url.pathname, s = new URL(self.registration.scope).pathname; return p === s || p === s + "index.html"; }
 var FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", function (e) {
@@ -31,7 +34,7 @@ self.addEventListener("fetch", function (e) {
         if (res && res.ok) { var copy = res.clone(); caches.open(CORE).then(function (c) { c.put(req, copy); }); }
         return res;
       }).catch(function () {
-        return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || caches.match("./"); }).then(function (hit) { return hit || fetch(req); });
+        return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || (isApp(url) ? caches.match("./") : null); }).then(function (hit) { return hit || fetch(req); });
       })
     );
     return;

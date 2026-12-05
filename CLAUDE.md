@@ -29,6 +29,11 @@ Nights 1-60; 40 custom items max; notes 500 chars/100 max; reminders 100 chars/5
 - Guests have no account, so no delete option; clearing site data removes a guest's local identity. Other people's index entries for a purged trip are cleaned up automatically the next time they open the app.
 - Not yet verified against real Firebase / real iPhone: Google popup inside an installed iPhone web app may be blocked (the UI falls back to a message suggesting email).
 
+## Legal pages
+- `legal/privacy.html`, `legal/terms.html`, `legal/delete-account.html` are standalone pages (own CSS, relative links). `build.js` copies them into `dist/` next to index.html (fails if `__CONTACT_EMAIL__` is left in) and folds them into the service-worker build id. Support email: packlobby.app@gmail.com.
+- Linked from a small footer (`legalLinks()` in `a.js`) on the home screen and in the trip menu: plain same-tab links, 44px tall. The service worker precaches them; offline, only the app's own address falls back to the saved app page.
+- delete-account.html must match the real delete flow (`deleteAccount` in fbstore.js, sheet in c.js). Checks are in `qa/pwa.js` (58 checks total).
+
 ## Installable app (PWA)
 - The build now writes a small site, not one file: `dist/index.html`, `dist/sw.js`, `dist/manifest.webmanifest`, `dist/icons/*`. All of them must be deployed together (the workflow copies `dist/` minus `test.html`). Source of the extras lives in `pwa/`; `build.js` stamps a build id into `sw.js` so old caches are dropped on each release.
 - All paths are relative (`start_url` and `scope` are `./`), so it works under GitHub Pages' `/packlobby/` and at a domain root. When the domain moves, nothing here changes.

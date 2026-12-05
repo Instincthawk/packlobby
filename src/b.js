@@ -546,5 +546,5 @@
     }
     if (!delArmed) h += '<button type="button" class="btn out" data-a="menuClose" style="height:52px;margin-top:10px" id="menuClose">Close</button>';
     else h += '<button type="button" class="btn out" data-a="menuClose" style="height:52px;margin-top:10px">Close</button>';
-    box.innerHTML = h + "</div>";
+    box.innerHTML = h + legalLinks() + "</div>";
   }

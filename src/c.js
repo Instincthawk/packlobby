@@ -51,6 +51,7 @@
     }
     if (name) h += installCard();
     if (auth && name) h += accountCard();
+    h += legalLinks();
     body.innerHTML = h;
     renderNameSheet();
   }

@@ -85,6 +85,57 @@ chk('no hint when already a home-screen app',!(await r.textContent('#homeBody'))
 const c4=await ctxFor({viewport:{width:1280,height:800}});
 const s=await c4.newPage();s.setDefaultTimeout(6000);await s.addInitScript(init('uPwaDesk4'));await s.goto(base+'test.html');await s.waitForTimeout(900);await s.fill('#fname','Dev');await s.click('[data-a=fsave]');await s.waitForTimeout(400);
 chk('desktop: no install nag',!(await s.textContent('#homeBody')).match(/Install Packlobby|Add Packlobby/));
+// ---- legal pages: published next to the app, linked from home and the trip menu, work with the service worker
+const LEGAL={'privacy.html':'Privacy policy','terms.html':'Terms','delete-account.html':'Delete your Packlobby account'};
+for(const f in LEGAL){const t=fs.existsSync(DIST+'/'+f)?fs.readFileSync(DIST+'/'+f,'utf8'):'';
+ chk('legal page built: '+f,t.includes(LEGAL[f]));chk('no email placeholder: '+f,t&&!t.includes('__CONTACT_EMAIL__')&&t.includes('packlobby.app@gmail.com'));}
+const c5=await ctxFor({viewport:{width:320,height:640},hasTouch:true,isMobile:true});
+const g=await c5.newPage();g.on('pageerror',e=>errs.push(e.message));g.setDefaultTimeout(6000);
+await g.addInitScript(init('uLegal5'));
+const noX=pg=>pg.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1);
+const footer=pg=>pg.evaluate(sel=>[...document.querySelectorAll(sel+' .legal a')].map(a=>({t:a.textContent,h:a.getAttribute('href'),tg:a.target,ht:a.getBoundingClientRect().height,w:a.getBoundingClientRect().right})),'#homeBody');
+await g.goto(base+'test.html');await g.waitForTimeout(900);
+let fl=await footer(g);
+chk('home footer before name: 3 links',fl.map(x=>x.t).join('|')==='Privacy|Terms|Delete account');
+await g.fill('#fname','Lee');await g.click('[data-a=fsave]');await g.waitForTimeout(400);
+fl=await footer(g);
+chk('home footer: Privacy, Terms, Delete account',fl.map(x=>x.t).join('|')==='Privacy|Terms|Delete account');
+chk('home footer: relative links, same tab',fl.map(x=>x.h).join('|')==='privacy.html|terms.html|delete-account.html'&&fl.every(x=>!x.tg));
+chk('home footer: tap targets at least 44px tall',fl.every(x=>x.ht>=44));
+chk('home footer: inside 320px',fl.every(x=>x.w<=320));
+chk('home at 320px: no horizontal scroll',await noX(g));
+await g.screenshot({path:__dirname+'/pwa_3_footer320.png',fullPage:true});
+await g.evaluate(()=>navigator.serviceWorker.ready);await g.waitForTimeout(500);
+const lc=await g.evaluate(async()=>{const c=await caches.open((await caches.keys()).find(n=>n.startsWith('pl-core-')));return (await c.keys()).map(r=>new URL(r.url).pathname)});
+chk('service worker saves the legal pages',['privacy.html','terms.html','delete-account.html'].every(f=>lc.some(x=>x.endsWith('/'+f))));
+await g.click('#homeBody .legal a[href="privacy.html"]');await g.waitForLoadState();await g.waitForTimeout(400);
+chk('Privacy link opens the privacy page in the same tab',g.url().endsWith('/privacy.html')&&(await g.textContent('h1')).includes('Privacy policy'));
+chk('privacy page at 320px: no horizontal scroll',await noX(g));
+await g.goBack();await g.waitForTimeout(900);
+chk('back from privacy returns to the app',(await g.evaluate(()=>!!document.querySelector('#home')))&&(await g.textContent('#homeBody')).includes('Delete account'));
+await g.click('#homeBody .legal a[href="delete-account.html"]');await g.waitForLoadState();await g.waitForTimeout(400);
+chk('Delete account link opens its page',(await g.textContent('h1')).includes('Delete your Packlobby account'));
+await g.click('a.app');await g.waitForTimeout(900);
+chk('"Open the app" on a legal page returns to the app',!!(await g.$('#home')));
+// trip menu
+await g.click('[data-a=newtrip]');await g.fill('.cname','Legal trip');await g.click('#createGo');await g.waitForTimeout(1200);
+await g.click('[data-a=menu]:visible');await g.waitForTimeout(300);
+const ml=await g.evaluate(()=>[...document.querySelectorAll('#ovMenu .legal a')].map(a=>({t:a.textContent,h:a.getAttribute('href'),ht:a.getBoundingClientRect().height,w:a.getBoundingClientRect().right,vis:a.offsetParent!==null})));
+chk('trip menu footer: 3 links',ml.map(x=>x.t).join('|')==='Privacy|Terms|Delete account'&&ml.every(x=>x.vis));
+chk('trip menu footer: 44px targets, inside 320px',ml.every(x=>x.ht>=44&&x.w<=320));
+chk('trip menu at 320px: no horizontal scroll',await noX(g));
+await g.screenshot({path:__dirname+'/pwa_4_menu320.png'});
+await g.click('#ovMenu .legal a[href="terms.html"]');await g.waitForLoadState();await g.waitForTimeout(400);
+chk('Terms link from trip menu opens terms page',g.url().endsWith('/terms.html')&&(await g.textContent('h1')).includes('Terms'));
+await g.goBack();await g.waitForTimeout(1200);
+chk('back from terms returns to the app',!!(await g.$('#home'))||!!(await g.$('#tabbar')));
+// offline: saved legal page opens; the app still opens
+await c5.setOffline(true);
+await g.goto(base+'delete-account.html').catch(()=>{});await g.waitForTimeout(500);
+chk('delete-account page opens offline',((await g.textContent('h1').catch(()=>''))||'').includes('Delete your Packlobby account'));
+await g.goto(base+'test.html').catch(()=>{});await g.waitForTimeout(900);
+chk('app still opens offline after visiting legal pages',!!(await g.$('#home')));
+await c5.setOffline(false);
 for(const pg of [p,q,s])chk('no horizontal scroll',await pg.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
 chk('no page errors '+JSON.stringify(errs),errs.length===0);
 console.log('pwa ok',ok,'bad',bad);await b.close();srv.close();})().catch(e=>{console.log('CRASH',e.message.split('\n').slice(0,3).join(' | '));process.exit(1)});
