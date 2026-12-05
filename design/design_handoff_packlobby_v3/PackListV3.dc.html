@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex;flex-direction:column;gap:20px;font-family:'Outfit',system-ui,sans-serif;color:#111">
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+    <section style="display:flex;flex-direction:column;gap:8px">
+      <h3 style="font-size:18px;font-weight:400;margin:0;display:flex;justify-content:space-between;align-items:baseline;padding:0 6px"><span>{{ g.name }}</span><small style="font-size:13px;color:#6B6B66;font-weight:300">{{ g.count }}</small></h3>
+      <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+        <div style="background:#fff;border-radius:24px;padding:10px 12px 10px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:{{ it.shadow }};border:1.5px solid {{ it.ring }}">
+          <div style="display:flex;align-items:center;gap:12px;min-height:34px">
+            <span style="width:26px;height:26px;flex:none;border-radius:999px;border:1.5px solid {{ it.boxBorder }};background:{{ it.boxBg }};opacity:{{ it.boxOp }};color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px">{{ it.mark }}</span>
+            <span style="flex:1;min-width:0;font-size:16px;color:{{ it.nameColor }};text-decoration:{{ it.deco }}"><span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ it.name }}</span><sc-if value="{{ it.sub }}"><span style="display:block;font-size:12px;font-weight:{{ it.subWeight }};color:{{ it.subColor }}">{{ it.sub }}</span></sc-if></span>
+            <sc-if value="{{ it.qty }}"><span style="font-size:15px;color:#55554F;font-variant-numeric:tabular-nums">{{ it.qty }}</span></sc-if>
+            <span style="width:30px;height:30px;flex:none;border-radius:999px;background:{{ it.avBg }};color:{{ it.avFg }};border:{{ it.avBorder }};box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:12px">{{ it.av }}</span>
+          </div>
+          <sc-if value="{{ it.askMe }}">
+            <div style="display:flex;gap:8px;padding-left:38px">
+              <span style="flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:999px;background:#0E0E0E;color:#fff;font-size:14px">I'll bring it</span>
+              <span style="flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:999px;border:1.5px solid #D6D6D2;font-size:14px">Can't</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ it.open }}">
+            <div style="display:flex;flex-direction:column;gap:12px;padding:4px 0 2px 38px;border-top:1px solid #F0F0EE;padding-top:12px">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span style="display:inline-flex;align-items:center;gap:4px;background:#F2F2F0;border-radius:999px;padding:3px">
+                  <span style="width:36px;height:36px;border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px">−</span>
+                  <span style="min-width:48px;text-align:center;font-size:13px;color:#55554F">Qty {{ it.q }}</span>
+                  <span style="width:36px;height:36px;border-radius:999px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px">+</span>
+                </span>
+                <span style="font-size:14px;color:#B4532A">Remove</span>
+              </div>
+              <span style="font-size:13px;font-weight:400;color:#6B6B66">Who brings it</span>
+              <div style="display:flex;gap:8px">
+                <sc-for list="{{ owners }}" as="o" hint-placeholder-count="5">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:46px">
+                    <span style="width:40px;height:40px;border-radius:999px;background:{{ o.bg }};color:{{ o.fg }};display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:{{ o.ring }}">{{ o.av }}</span>
+                    <span style="font-size:11px;color:{{ o.lc }}">{{ o.label }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:354,&quot;height&quot;:600},&quot;groups&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;Array&lt;{name:string,count:string,items:any[]}&gt;&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const AV = { Me: ['Y', '#111', '#fff'], Asha: ['A', '#EBD5C6', '#111'], Kabir: ['K', '#CFE1D6', '#111'], Meera: ['M', '#D9D4EC', '#111'] };
+    const ACC = '#B4532A';
+    const groups = (this.props.groups ?? []).map(g => ({
+      name: g.name, count: g.count,
+      items: g.items.map(it => {
+        const s = it.state || 'none', p = it.p || 'Asha';
+        const checked = s === 'minePacked' || s === 'otherPacked';
+        const disabled = s === 'other' || s === 'otherPacked' || s === 'askMe';
+        const who = { none: '', mine: 'You are bringing this', minePacked: 'You · packed', other: p + ' is bringing this', otherPacked: p + ' · packed', askMe: p + ' asked you to bring this', asked: 'Asked ' + p + '. Waiting for a reply', stale: 'The quantity changed since this was ticked. Tick again to confirm.' }[s];
+        const action = s === 'askMe' || s === 'stale';
+        const sel = s === 'none' ? null : (s === 'mine' || s === 'minePacked' || s === 'stale' || s === 'askMe') ? 'Me' : p;
+        const a = sel ? (AV[sel] || [sel[0], '#E4E4E0', '#111']) : ['+', '#fff', '#6B6B66'];
+        return {
+          name: it.name,
+          sub: who || (checked ? '' : (it.note || '')),
+          subColor: action ? ACC : '#6B6B66', subWeight: action ? 400 : 300,
+          qty: it.qty ? '×' + it.qty : '', q: it.qty || 1,
+          mark: checked ? '✓' : '', boxBg: checked ? '#0E0E0E' : '#fff', boxBorder: checked ? '#0E0E0E' : (s === 'stale' ? ACC : '#BDBDB8'), boxOp: disabled ? 0.45 : 1,
+          nameColor: checked ? '#8F8F8A' : '#111', deco: checked ? 'line-through' : 'none',
+          av: a[0], avBg: a[1], avFg: a[2], avBorder: sel ? 'none' : '1.5px dashed #BDBDB8',
+          askMe: s === 'askMe', open: !!it.open,
+          ring: s === 'askMe' ? ACC : 'transparent',
+          shadow: it.open ? '0 18px 36px -16px rgba(0,0,0,.28)' : '0 4px 12px rgba(0,0,0,.04)'
+        };
+      })
+    }));
+    const cur = 'Me';
+    const owners = [['Nobody', '+', '#fff', '#6B6B66'], ['Me', 'Y', '#111', '#fff'], ['Asha', 'A', '#EBD5C6', '#111'], ['Kabir', 'K', '#CFE1D6', '#111'], ['Meera', 'M', '#D9D4EC', '#111']]
+      .map(([label, av, bg, fg]) => ({ label, av, bg, fg, ring: label === cur ? '0 0 0 2px #fff,0 0 0 3.5px #111' : (label === 'Nobody' ? 'inset 0 0 0 1.5px #D6D6D2' : 'none'), lc: label === cur ? '#111' : '#6B6B66' }));
+    return { groups, owners };
+  }
+}
+</script>
+</body>
+</html>

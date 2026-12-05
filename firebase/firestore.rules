@@ -1,0 +1,105 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function tripDoc(t) { return get(/databases/$(database)/documents/trips/$(t)); }
+    function isOwner(t) { return signedIn() && tripDoc(t).data.ownerId == request.auth.uid; }
+    function isMember(t) {
+      return signedIn() && exists(/databases/$(database)/documents/trips/$(t)/members/$(request.auth.uid));
+    }
+    function okText(v, n) { return v is string && v.size() <= n; }
+
+    // Each person's private list of the trips they joined, and nothing else.
+    match /users/{u}/trips/{t} {
+      allow read, write: if signedIn() && request.auth.uid == u;
+    }
+
+    match /trips/{t} {
+      // Whoever has the (long, random) trip id can open the trip. Nobody can list all trips.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && okText(request.resource.data.name, 40);
+      // The owner may hand the trip to someone already in it (guest -> account carry-over).
+      allow update: if isOwner(t)
+        && (request.resource.data.ownerId == resource.data.ownerId
+            || (request.resource.data.ownerId is string
+                && exists(/databases/$(database)/documents/trips/$(t)/members/$(request.resource.data.ownerId))))
+        && okText(request.resource.data.name, 40);
+      allow delete: if isOwner(t);
+
+      match /members/{u} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && request.auth.uid == u
+          && request.resource.data.keys().hasOnly(['joinedAt', 'name'])
+          && (!('name' in request.resource.data) || okText(request.resource.data.name, 20));
+        allow delete: if signedIn() && (request.auth.uid == u || isOwner(t));
+      }
+
+      match /items/{i} {
+        allow read: if signedIn();
+        allow create, update: if isMember(t)
+          && (!('name' in request.resource.data) || okText(request.resource.data.name, 60));
+        allow delete: if isMember(t) || isOwner(t);
+      }
+
+      match /expenses/{e} {
+        allow read: if signedIn();
+        allow create: if isMember(t) && request.resource.data.by == request.auth.uid
+          && okText(request.resource.data.what, 100) && request.resource.data.amount is number;
+        // Whoever added an expense may hand it to someone already in the trip (guest -> account carry-over).
+        allow update: if isMember(t)
+          && (resource.data.by == request.auth.uid || isOwner(t))
+          && (request.resource.data.by == resource.data.by
+              || (resource.data.by == request.auth.uid && request.resource.data.by is string
+                  && exists(/databases/$(database)/documents/trips/$(t)/members/$(request.resource.data.by))))
+          && okText(request.resource.data.what, 100) && request.resource.data.amount is number;
+        allow delete: if isOwner(t) || (isMember(t) && resource.data.by == request.auth.uid);
+      }
+
+      match /notes/{n} {
+        allow read: if signedIn();
+        allow create: if isMember(t) && request.resource.data.by == request.auth.uid
+          && okText(request.resource.data.text, 500);
+        allow delete: if isOwner(t) || (isMember(t) && resource.data.by == request.auth.uid);
+      }
+
+      // Plan (itinerary). Any member can add, edit or delete stops. The document named _days only holds how many days the plan has.
+      match /itinerary/{s} {
+        function okMap(m) {
+          return m == '' || (m.size() <= 300 && m.matches('^https://(maps\\.app\\.goo\\.gl/.*|maps\\.google\\.com/.*|(www\\.)?google\\.[a-z.]{2,6}/maps.*|goo\\.gl/maps.*)$'));
+        }
+        function okStop(d) {
+          return d.keys().hasOnly(['title', 'cat', 'day', 'time', 'place', 'note', 'map', 'done', 'by', 'addedAt'])
+            && d.title is string && d.title.size() > 0 && d.title.size() <= 80
+            && d.cat in ['act', 'see', 'must', 'eat']
+            && d.day is number && d.day >= 0 && d.day <= 61
+            && okText(d.get('time', ''), 5) && okText(d.get('place', ''), 80) && okText(d.get('note', ''), 200)
+            && okMap(d.get('map', ''))
+            && d.get('done', false) is bool
+            && d.by is string;
+        }
+        function okDays(d) {
+          return d.keys().hasOnly(['count', 'by']) && d.count is number && d.count >= 1 && d.count <= 61 && d.by == request.auth.uid;
+        }
+        allow read: if signedIn();
+        allow create: if isMember(t)
+          && ((s == '_days' && okDays(request.resource.data))
+            || (s != '_days' && okStop(request.resource.data) && request.resource.data.by == request.auth.uid));
+        allow update: if isMember(t)
+          && ((s == '_days' && okDays(request.resource.data))
+            || (s != '_days' && okStop(request.resource.data) && request.resource.data.by == resource.data.by));
+        allow delete: if isOwner(t) || (isMember(t) && s != '_days');
+      }
+
+      match /reminders/{r} {
+        allow read: if signedIn();
+        allow create: if isMember(t) && request.resource.data.by == request.auth.uid
+          && okText(request.resource.data.text, 100) && request.resource.data.at is number;
+        allow delete: if isOwner(t) || (isMember(t) && resource.data.by == request.auth.uid);
+      }
+    }
+  }
+}

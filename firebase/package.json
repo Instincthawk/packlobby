@@ -1,0 +1,1 @@
+{"name":"packlobby-public","private":true,"version":"1.0.0","scripts":{"build":"node build.js"},"dependencies":{"esbuild":"^0.28.2","firebase":"^13.0.0"}}

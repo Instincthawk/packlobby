@@ -1,0 +1,41 @@
+name: Build and deploy Packlobby
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install build dependencies
+        run: cd firebase && npm install --no-audit --no-fund
+      - name: Build
+        run: node build.js
+      - name: Check the build
+        run: test -s dist/index.html && grep -q "Packlobby" dist/index.html && test -s dist/sw.js && test -s dist/manifest.webmanifest && test -s dist/icons/icon-512.png
+      - name: Prepare site
+        run: mkdir site && cp -r dist/. site/ && rm -f site/test.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

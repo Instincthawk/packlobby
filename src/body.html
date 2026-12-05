@@ -1,0 +1,121 @@
+<div class="app" id="app">
+<div id="sr" class="sr" aria-live="polite"></div>
+
+<main id="home" class="screen" hidden aria-label="Home">
+  <div id="homeTop"></div>
+  <div id="banners"></div>
+  <div id="homeBody" style="display:flex;flex-direction:column;gap:18px"></div>
+</main>
+
+<main id="create" class="screen" hidden aria-label="Plan a new trip">
+  <div class="row sb" style="padding:0 4px">
+    <button type="button" class="circ" id="createBack" aria-label="Back"></button>
+    <h1 class="title">Plan a new trip</h1>
+    <span style="width:46px"></span>
+  </div>
+  <div id="newCtl" class="ctl"></div>
+  <div class="pinned"><button type="button" class="btn lg" id="createGo">Create trip</button></div>
+</main>
+
+<div id="trip" hidden>
+  <div id="hdr"></div>
+  <div id="hdrsp"></div>
+  <main class="screen trip" id="tripBody" style="padding-top:0">
+    <div id="skel" hidden aria-hidden="true">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="sk" style="height:240px;border-radius:32px"></div>
+        <div class="prog"><span style="width:92px;height:92px;flex:none;border-radius:999px;border:8px solid #ECECE9;box-sizing:border-box"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="display:block;height:12px;width:80%;border-radius:6px"></span><span class="sk" style="display:block;height:9px;width:50%;border-radius:6px"></span></div></div>
+        <div class="item"><div class="main"><span class="cb" style="border:0;background:#ECECE9"></span><div style="flex:1;display:flex;flex-direction:column;gap:7px"><span class="sk" style="display:block;height:10px;width:58%;border-radius:6px"></span><span class="sk" style="display:block;height:8px;width:32%;border-radius:6px"></span></div><span class="av" style="width:30px;height:30px;background:#ECECE9"></span></div></div>
+        <div class="item"><div class="main"><span class="cb" style="border:0;background:#ECECE9"></span><div style="flex:1;display:flex;flex-direction:column;gap:7px"><span class="sk" style="display:block;height:10px;width:58%;border-radius:6px"></span><span class="sk" style="display:block;height:8px;width:32%;border-radius:6px"></span></div><span class="av" style="width:30px;height:30px;background:#ECECE9"></span></div></div>
+        <div class="item"><div class="main"><span class="cb" style="border:0;background:#ECECE9"></span><div style="flex:1;display:flex;flex-direction:column;gap:7px"><span class="sk" style="display:block;height:10px;width:58%;border-radius:6px"></span><span class="sk" style="display:block;height:8px;width:32%;border-radius:6px"></span></div><span class="av" style="width:30px;height:30px;background:#ECECE9"></span></div></div>
+      </div>
+    </div>
+    <div id="tbanners"></div>
+    <div id="invslot"></div>
+
+    <section id="vList" style="display:flex;flex-direction:column;gap:14px">
+      <div id="lside" class="lside">
+      <div id="prog"></div>
+      <div id="fbslot"></div>
+      <div id="listtools" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+      <div id="list" style="display:flex;flex-direction:column;gap:20px"></div>
+      <div id="lside2" class="lside">
+      <form id="addform" class="card" style="gap:12px" autocomplete="off">
+        <label class="lbl" for="newitem">Add an item for the group</label>
+        <input class="in" id="newitem" type="text" maxlength="60" placeholder="For example: Bluetooth speaker" style="background:#fff;box-shadow:inset 0 0 0 1.5px #111">
+        <div style="display:flex;gap:8px">
+          <div class="fld" style="flex:0 0 120px"><label class="lbl" for="newqty">How many</label><input class="in" id="newqty" type="number" inputmode="numeric" min="1" max="99" value="1"></div>
+          <div class="fld" style="flex:1"><label class="lbl" for="newcat">Category</label><select class="in" id="newcat"></select></div>
+        </div>
+        <button type="submit" class="btn" id="addbtn">Add</button>
+      </form>
+      </div>
+    </section>
+
+    <section id="vWho" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div class="whorow" id="whoRow"></div>
+      <div id="whoCards" style="display:flex;flex-direction:column;gap:14px"></div>
+    </section>
+
+    <section id="vMoney" hidden style="display:flex;flex-direction:column;gap:12px">
+      <div class="tiles" id="tiles"></div>
+      <form id="expform" class="card compact" autocomplete="off" novalidate>
+        <label class="lbl" id="explbl" for="expwhat">What was it for?</label>
+        <div class="quick" id="quickrow">
+          <input id="expwhat" type="text" maxlength="60" placeholder="For example: Cab ride" aria-label="What was it for?">
+          <button type="button" class="pill" id="expquick">Add expense</button>
+        </div>
+        <div id="expfull">
+          <div style="display:flex;gap:8px">
+            <div class="fld" style="flex:0 0 120px"><label class="lbl" for="expamt">Amount</label><input class="in" id="expamt" type="text" inputmode="decimal" placeholder="0"></div>
+            <div class="fld" style="flex:1"><label class="lbl" for="exppaid">Paid by</label><select class="in" id="exppaid"></select></div>
+          </div>
+          <p class="errtxt" id="experr" hidden></p>
+          <button type="submit" class="btn" id="expsubmit">Add expense</button>
+        </div>
+      </form>
+      <div id="expList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="shares" id="expPeople"></div>
+    </section>
+
+    <section id="vPlan" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div id="planDays" class="cats" role="tablist" aria-label="Days"></div>
+      <div id="planCats" class="cats" aria-label="Filter by type"></div>
+      <div id="planList" style="display:flex;flex-direction:column;gap:12px"></div>
+    </section>
+
+    <section id="vNotes" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div id="noteLatest"></div>
+      <form id="noteform" class="card" autocomplete="off">
+        <label class="lbl" for="notetext">Post a note for the group</label>
+        <textarea class="in" id="notetext" maxlength="500" placeholder="For example: Hotel wifi password is ocean2026"></textarea>
+        <div class="row sb"><span class="meta" id="notecount" style="padding-left:6px">500 characters left.</span><button type="submit" class="pill" id="notepost">Post note</button></div>
+      </form>
+      <div id="noteList" style="display:flex;flex-direction:column;gap:14px"></div>
+    </section>
+
+    <section id="vAlerts" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div id="remNext"></div>
+      <form id="remform" class="card" autocomplete="off">
+        <label class="lbl" for="remtext">Reminder message</label>
+        <input class="in" id="remtext" type="text" maxlength="100" placeholder="For example: Leave for the airport" style="font-size:15px">
+        <label class="lbl" for="remat">Date and time</label>
+        <div class="dt"><input id="remat" type="datetime-local"><button type="submit" class="pill" id="rempost" style="height:42px;padding:0 16px">Set reminder</button></div>
+        <p class="meta4" style="padding:0 6px">Reminders pop up for everyone in the trip while the app is open at that time. If you open the app later, you will see the ones you missed.</p>
+      </form>
+      <div id="remList" style="display:flex;flex-direction:column;gap:12px"></div>
+    </section>
+
+    <section id="vDetails" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div class="row sb" style="padding:6px 6px 0 8px"><h2 class="sec">Trip details</h2><span id="detTag"></span></div>
+      <div id="tripCtl" class="ctl"></div>
+    </section>
+  </main>
+  <nav id="tabbar" aria-label="Trip sections"></nav>
+</div>
+
+<div id="ovMenu"></div><div id="ovPlan"></div><div id="ovPop"></div>
+<div id="toast" hidden role="status"><i>✓</i><span id="toastText"></span></div>
+</div>
+<textarea id="export" hidden aria-hidden="true"></textarea>
