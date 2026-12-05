@@ -2,3 +2,4 @@ node_modules/
 dist/test.html
 .DS_Store
 qa/*.png
+*-debug.log
