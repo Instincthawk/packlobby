@@ -1,6 +1,6 @@
 # Packlobby (v3)
 
-Free, shared group-trip packing app: recommended packing list that friends split between them, shared expenses, notes, in-app reminders. One static HTML file, Firebase (anonymous guest auth, optional Google / email sign-in, Firestore, project `packlobby-app`, Spark plan), hosted on GitHub Pages: https://instincthawk.github.io/packlobby/ (repo `Instincthawk/packlobby`). Invite links are `#join=<tripId>`. Owner: Roy (Hyderabad).
+Free, shared group-trip packing app: recommended packing list that friends split between them, shared expenses, notes, in-app reminders. One static HTML file, Firebase (anonymous guest auth, optional Google / email sign-in, Firestore, project `packlobby-app`, Spark plan), hosted on GitHub Pages at https://packlobby.app/ (custom domain since 2026-12-05; the old https://instincthawk.github.io/packlobby/ forwards there; repo `Instincthawk/packlobby`). Domain registered at Namecheap (account packlobby.app@gmail.com), DNS: 4 A + 4 AAAA to GitHub Pages, `www` CNAME to instincthawk.github.io, GitHub verification TXT. Domain verified in the Instincthawk GitHub account; Firebase Auth authorized domains include packlobby.app and instincthawk.github.io. Invite links are `#join=<tripId>`. Owner: Roy (Hyderabad).
 
 ## Layout
 - `src/head.html` CSS (tokens at top, later `<style>` blocks are overrides) · `src/body.html` static markup + form mounts
